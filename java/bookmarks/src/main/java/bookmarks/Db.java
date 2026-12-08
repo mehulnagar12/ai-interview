@@ -16,6 +16,22 @@ public final class Db {
             title TEXT NOT NULL,
             description TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS collections (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            deleted_at TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS collection_bookmarks (
+            collection_id INTEGER NOT NULL,
+            bookmark_id INTEGER NOT NULL,
+            position INTEGER NOT NULL,
+            deleted_at TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (collection_id, bookmark_id),
+            FOREIGN KEY (collection_id) REFERENCES collections(id),
+            FOREIGN KEY (bookmark_id) REFERENCES bookmarks(id) ON DELETE CASCADE
         )""";
 
     private Db() {}
@@ -28,7 +44,12 @@ public final class Db {
 
     public static void init() throws SQLException {
         try (Connection conn = getConn(); Statement stmt = conn.createStatement()) {
-            stmt.execute(SCHEMA);
+            for (String sql : SCHEMA.split(";")) {
+                String trimmed = sql.trim();
+                if (!trimmed.isEmpty()) {
+                    stmt.execute(trimmed);
+                }
+            }
         }
     }
 }
